@@ -1,0 +1,24 @@
+# Partial lab pattern; see README before creating a runnable deployment.
+services:
+  ssp:
+    image: "${SSP_IMAGE:?Set reviewed digest-pinned SSP image}"
+    restart: unless-stopped
+    ports:
+      - "${SSP_BIND_IP:?Set approved lab bind IP}:443:443"
+    environment:
+      LDAPTLS_CACERT: /run/pki/root-ca.pem
+      LDAPTLS_REQCERT: demand
+    volumes:
+      - ./config.inc.local.php:/var/www/conf/config.inc.local.php:ro
+      - ./certs:/run/pki:ro
+      - ./data/ratelimit:/var/lib/ssp-ratelimit
+      - ./audit:/var/log/self-service-password
+      - ./apache-tls.conf:${SSP_APACHE_SITE_TARGET:?Set verified Apache site target}:ro
+    secrets:
+      - ssp_ldap_password
+      - ssp_keyphrase
+secrets:
+  ssp_ldap_password:
+    file: ./secrets/ssp_ldap_password
+  ssp_keyphrase:
+    file: ./secrets/ssp_keyphrase

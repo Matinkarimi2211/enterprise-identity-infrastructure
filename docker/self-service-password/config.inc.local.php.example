@@ -1,0 +1,41 @@
+<?php
+// Lab example for the SSP 1.8-series directory interface. Verify exact release.
+// Local secrets must be readable by the approved PHP service user only.
+$ldap_type = "activedirectory";
+$ldap_url = "ldaps://dc01.corp.example:636";
+$ldap_starttls = false;
+putenv("LDAPTLS_CACERT=/run/pki/root-ca.pem");
+putenv("LDAPTLS_REQCERT=demand");
+$ldap_base = "OU=LabIdentity,DC=corp,DC=example";
+$ldap_binddn = "CN=Lab SSP Lookup,OU=LabIdentity,DC=corp,DC=example";
+$ldap_bindpw = file_get_contents("/run/secrets/ssp_ldap_password");
+$keyphrase = file_get_contents("/run/secrets/ssp_keyphrase");
+if ($ldap_bindpw === false || $ldap_bindpw === '' || $keyphrase === false || strlen($keyphrase) < 32) {
+    throw new RuntimeException("Required SSP secrets are missing or invalid.");
+}
+$ldap_filter = "(&(objectClass=user)(sAMAccountName={login})(!(userAccountControl:1.2.840.113556.1.4.803:=2)))";
+$ldap_login_attribute = "sAMAccountName";
+$who_change_password = "user";
+$ldap_options['force_unlock'] = false;
+$ldap_options['force_pwd_change'] = false;
+$ldap_options['change_expired_password'] = false;
+$default_action = "change";
+$use_change = true;
+$use_tokens = false;
+$use_sms = false;
+$use_questions = false;
+$debug = false;
+// Illustrative lab feedback rules; match your approved directory policy.
+$pwd_min_length = 14;
+$pwd_complexity = 3;
+$pwd_show_policy = "always";
+// Verified parameter names in upstream SSP v1.8.2; illustrative lab limits, not production values.
+$use_restapi = false;
+$use_ratelimit = true;
+$ratelimit_dbdir = "/var/lib/ssp-ratelimit";
+$max_attempts_per_user = 3;
+$max_attempts_per_ip = 15;
+$max_attempts_block_seconds = "60";
+$client_ip_header = "REMOTE_ADDR";
+$audit_log_file = "/var/log/self-service-password/audit.log";
+// Configure and verify CAPTCHA separately if required; verify audit and rate limits in the running image.

@@ -1,0 +1,15 @@
+# FRAGMENT ONLY. Merge into the verified application vhost; not a standalone site.
+# The service must actually listen on 443 with mod_ssl and the existing app handlers.
+# Inside <VirtualHost *:443>:
+ServerName password.corp.example
+SSLEngine on
+SSLProtocol -all +TLSv1.2 +TLSv1.3
+SSLCertificateFile /run/pki/portal.crt
+SSLCertificateKeyFile /run/pki/portal.key
+# Illustrative allowlist: replace and validate before enabling the site.
+<Location "/">
+    AuthMerging And
+    Require ip 192.0.2.0/24
+</Location>
+# Preserve actual DocumentRoot, PHP handlers and restrictive Directory rules.
+# Configure a rejecting default vhost and verify unexpected Host handling.
